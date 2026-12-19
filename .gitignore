@@ -1,0 +1,5 @@
+node_modules/
+.dev.vars
+.wrangler/
+# Your own config with your KV id and Hevy ids stays on your computer.
+wrangler.toml

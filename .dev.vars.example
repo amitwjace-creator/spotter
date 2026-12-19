@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run dev`. Never commit the real file.
+HEVY_CLIENT_ID=your-client-id
+HEVY_CLIENT_SECRET=your-client-secret
+PUBLIC_BASE_URL=http://localhost:8787

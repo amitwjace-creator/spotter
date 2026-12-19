@@ -1,0 +1,34 @@
+# Cloudflare Worker config for Spotter.
+# Copy this file to wrangler.toml and fill in your own values. wrangler.toml is in .gitignore.
+name = "spotter"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# One KV namespace holds tokens, sessions, undo copies and short-lived marks.
+# Run `npx wrangler kv namespace create SPOTTER_KV` and paste the id it prints below.
+[[kv_namespaces]]
+binding = "SPOTTER_KV"
+id = "PASTE_KV_NAMESPACE_ID_HERE"
+
+# Workers AI writes the wording of the "Spotter:" notes. No API key needed.
+# If AI calls fail, Spotter uses the plain template note instead.
+[ai]
+binding = "AI"
+
+[vars]
+# Optional. Leave empty to use the Worker's own address (https://spotter.<you>.workers.dev).
+PUBLIC_BASE_URL = ""
+
+# Optional: routines Spotter must never write to, for any account (comma-separated routine ids).
+PROTECTED_ROUTINE_IDS = ""
+
+# Optional: for an account listed here, Spotter writes ONLY to the listed routines.
+# Example: '{"YOUR_HEVY_USER_ID": ["ROUTINE_ID_1", "ROUTINE_ID_2"]}'
+WRITE_ALLOWLIST = "{}"
+
+# Optional: set AI_NOTES = "off" to use only the plain template notes, or AI_MODEL to
+# try another Workers AI model (default: @cf/ibm-granite/granite-4.0-h-micro).
+
+# Secrets (never in this file). Set them with:
+#   npx wrangler secret put HEVY_CLIENT_ID
+#   npx wrangler secret put HEVY_CLIENT_SECRET
