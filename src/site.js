@@ -122,18 +122,26 @@ export function fmtWhen(iso) {
   return `${d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })} UTC`;
 }
 
-const HOW_IT_WORKS = `<section class="card">
+const HOW_IT_WORKS = `<section class="section">
   <h2>How it works</h2>
   <ol class="steps">
-    <li>Connect Hevy and pick the routine Spotter may change.</li>
-    <li>Spotter reads your workout history for that routine's exercises and writes a short "Spotter:" note on each, with the weight and reps it suggests for next time, so the notes are there on your very first workout.</li>
-    <li>Train from that routine in Hevy and save the workout as usual. Spotter compares it with your history and updates the routine for next time.</li>
-    <li>No app, no notifications: it all shows up in your routine in Hevy.</li>
+    <li>Connect Hevy and pick the routine Spotter may write in.</li>
+    <li>Spotter reads your workout history for that routine's exercises and leaves a short "Spotter:" note on each, with the weight and reps it suggests for next time. The notes are there before your first workout.</li>
+    <li>Train from that routine in Hevy and save the workout as usual. Spotter compares it with your history and updates its notes for next time.</li>
   </ol>
-  <div class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F8CFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:4px" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span><b>Spotter:</b> Good effort at 45 kg, though the later sets dropped below 8 reps. Keep 45 kg next time and aim for 8 reps on every set.</span></div>
+  <p class="muted">There's no app to install and nothing pings you: everything shows up in your routine in Hevy.</p>
 </section>`;
 
-const CONTROL = `<section class="card">
+// What a Spotter note looks like in a routine. The sets stay the lifter's own; only the note is Spotter's.
+const SAMPLE = `<figure class="sample">
+  <div class="sample-head"><b>Seated Row (Cable)</b><span>Your sets, as you set them</span></div>
+  <table class="sets"><thead><tr><th scope="col">Set</th><th scope="col">kg</th><th scope="col">Reps</th></tr></thead>
+  <tbody><tr><td>1</td><td>45</td><td>8</td></tr><tr><td>2</td><td>45</td><td>8</td></tr><tr><td>3</td><td>45</td><td>8</td></tr></tbody></table>
+  <p class="tape"><b>Spotter:</b> Good effort at 45 kg, though the later sets dropped below 8 reps. Keep 45 kg next time and aim for 8 reps on every set.</p>
+  <figcaption>An example from a routine. Spotter writes only the note; the sets stay yours.</figcaption>
+</figure>`;
+
+const CONTROL = `<section class="section">
   <h2>You stay in control</h2>
   <ul class="plain">
     <li>The math is plain code, so every suggestion can be explained. The AI only words the note, and a note with any number the code didn't choose is thrown away.</li>
@@ -143,7 +151,7 @@ const CONTROL = `<section class="card">
   </ul>
 </section>`;
 
-const PERMISSIONS = `<section class="card">
+const PERMISSIONS = `<section class="section">
   <h2>What Hevy will ask you to allow</h2>
   <ul class="plain">
     <li><b>Read workouts and exercise history</b>, to see what you lifted and compare it with before.</li>
@@ -154,14 +162,20 @@ const PERMISSIONS = `<section class="card">
 </section>`;
 
 function signedOut(request) {
+  const expired = new URL(request.url).searchParams.get('msg') === 'expired';
   return page(
     'Spotter',
-    `<h1>Your coach inside Hevy</h1>
-     <p class="lead">After every workout, Spotter leaves a short coaching note on each exercise in your Hevy routine: the weight and reps to aim for next time, and why. Your sets stay exactly as you set them.</p>
-     ${flash(request.url)}
-     ${new URL(request.url).searchParams.get('msg') === 'expired' ? '' : '<p><a class="button primary wide" href="/connect">Connect Hevy</a></p>'}
-     <p class="muted">Already connected? Press Connect again to see Spotter's last change, undo it, or disconnect.</p>
-     ${HOW_IT_WORKS}${CONTROL}${PERMISSIONS}${DATA_NOTICE}`
+    `<header class="hero"><div>
+       <h1>A coach's note in every Hevy routine</h1>
+       <p class="lead">After every workout, Spotter leaves a short note on each exercise in your Hevy routine: the weight and reps to aim for next time, and why. Your sets stay exactly as you set them.</p>
+       ${flash(request.url)}
+       ${expired ? '' : '<p class="cta"><a class="button primary wide" href="/connect">Connect Hevy</a></p>'}
+       <p class="muted">Already connected? Press Connect again to see Spotter's last change, undo it, or disconnect.</p>
+     </div>${SAMPLE}</header>
+     ${HOW_IT_WORKS}${CONTROL}${PERMISSIONS}${DATA_NOTICE}`,
+    200,
+    {},
+    { wide: true }
   );
 }
 
@@ -181,9 +195,9 @@ async function signedIn(request, env, s) {
      <p class="lead">Spotter is working on <b>${escapeHtml(s.user.username)}</b>'s Hevy account.</p>
      ${flash(request.url)}
      ${picker}
-     <section class="card"><h2>Last change</h2>${lastHtml}</section>
+     <section class="panel"><h2>Last change</h2>${lastHtml}</section>
      ${HOW_IT_WORKS}${CONTROL}${DATA_NOTICE}
-     <section class="card"><h2>Stop using Spotter</h2>
+     <section class="section"><h2>Stop using Spotter</h2>
        <p>Disconnect deletes your sign-in tokens and undo copies, and Spotter stops changing your routines. The notes it already wrote stay in your routine.</p>
        <div class="row"><a class="button danger" href="/disconnect">Disconnect</a>
        <form method="post" action="/signout"><input type="hidden" name="csrf" value="${escapeHtml(s.csrf)}"><button class="link" type="submit">Sign out of this page</button></form></div>
@@ -212,22 +226,22 @@ async function pickerHtml(env, s) {
     routines = await routinesFor(env, s.userId);
   } catch (err) {
     console.error(`listing routines failed: ${err.message || err}`);
-    return `<section class="card"><h2>Your routines</h2><p>Spotter couldn't load your routines from Hevy just now. Please reload this page in a minute.</p></section>`;
+    return `<section class="panel"><h2>Your routines</h2><p>Spotter couldn't load your routines from Hevy just now. Please reload this page in a minute.</p></section>`;
   }
   const picks = new Set(await getPicks(env.SPOTTER_KV, s.userId));
   if (!routines.length) {
-    return `<section class="card"><h2>Your routines</h2><p>You have no routines in Hevy yet. Make one in Hevy, then reload this page to pick it.</p></section>`;
+    return `<section class="panel"><h2>Your routines</h2><p>You have no routines in Hevy yet. Make one in Hevy, then reload this page to pick it.</p></section>`;
   }
   const rows = routines
     .map((r) => {
       const why = r.reason === 'routine is protected' ? 'Protected: Spotter never changes this one.' : "Spotter can't change this one on this account.";
       return `<label class="pick${r.allowed ? '' : ' off'}">
         <input type="checkbox" name="routine" value="${escapeHtml(r.id)}"${picks.has(r.id) && r.allowed ? ' checked' : ''}${r.allowed ? '' : ' disabled'}>
-        <span><b>${escapeHtml(r.title)}</b><br><span class="muted">${r.exercises} exercise${r.exercises === 1 ? '' : 's'}${r.allowed ? '' : ` · ${why}`}</span></span>
+        <span><b>${escapeHtml(r.title)}</b><span class="muted why">${r.exercises} exercise${r.exercises === 1 ? '' : 's'}</span>${r.allowed ? '' : `<span class="muted why">${why}</span>`}</span>
       </label>`;
     })
     .join('');
-  return `<section class="card"><h2>Routines Spotter may change</h2>
+  return `<section class="panel"><h2>Routines Spotter may change</h2>
     <p class="muted">When you pick a routine, Spotter fills it from your workout history right away (it saves a copy first, so you can undo). Workouts from routines you don't pick are ignored.</p>
     <form method="post" action="/routines"><input type="hidden" name="csrf" value="${escapeHtml(s.csrf)}">
     ${rows}
