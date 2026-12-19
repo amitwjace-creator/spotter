@@ -191,9 +191,11 @@ export function mergePinnedNotes(existing, spotterLine) {
   return [...own, { content: spotterLine }];
 }
 
-// Writes the plan into the routine the workout came from. Only exercises that were in this
-// workout change (their sets and Spotter's own note). Everything else stays as it was:
-// exercise order, rest times, the person's notes, exercises skipped today, title, folder.
+// Writes Spotter's note into the routine the workout came from. Only Spotter's own note on the
+// exercises in the plan changes; the note says the suggested next weight and reps in words.
+// The sets (weights, reps, set count, rep ranges) are never changed: the person decides those.
+// Everything else stays as it was too: exercise order, rest times, the person's notes,
+// exercises skipped today, title, folder.
 export function applyPlan(beforeBody, planned) {
   const byTemplate = new Map(planned.map((p) => [p.exercise_template_id, p]));
   const used = new Set();
@@ -203,8 +205,8 @@ export function applyPlan(beforeBody, planned) {
       const p = byTemplate.get(ex.exercise_template_id);
       if (!p || used.has(ex.exercise_template_id)) return ex;
       used.add(ex.exercise_template_id);
-      if ('notes' in ex) return { ...ex, sets: p.sets, notes: mergeNote(ex.notes, p.notes) };
-      return { ...ex, sets: p.sets, pinned_notes: mergePinnedNotes(ex.pinned_notes, p.notes) };
+      if ('notes' in ex) return { ...ex, notes: mergeNote(ex.notes, p.notes) };
+      return { ...ex, pinned_notes: mergePinnedNotes(ex.pinned_notes, p.notes) };
     }),
   };
 }

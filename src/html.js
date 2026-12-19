@@ -69,7 +69,7 @@ export function page(title, inner, status = 200, headers = {}) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>${title === 'Spotter' ? 'Spotter: your coach inside Hevy' : `Spotter: ${escapeHtml(title)}`}</title>
-<meta name="description" content="Spotter writes your next targets and a short coaching note into your Hevy routine after every workout.">
+<meta name="description" content="Spotter writes a short coaching note with your next weight and reps into your Hevy routine after every workout.">
 <style>${CSS}</style>
 </head><body><main>
 <div class="brand"><span class="logo">${LOGO}</span>Spotter</div>

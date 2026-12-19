@@ -103,7 +103,7 @@ function flash(url) {
     const n = Number(q.get('filled')) || 0;
     const none = Number(q.get('nohist')) || 0;
     const text = n
-      ? `Saved. Spotter filled ${n} exercise${n === 1 ? '' : 's'} from your workout history, so your next targets and notes are already in Hevy.` +
+      ? `Saved. Spotter filled ${n} exercise${n === 1 ? '' : 's'} from your workout history, so your coaching notes are already in Hevy.` +
         (none ? ` ${none} exercise${none === 1 ? ' has' : 's have'} no history yet and ${none === 1 ? 'was' : 'were'} left as ${none === 1 ? 'it was' : 'they were'}.` : '')
       : 'Saved. Spotter found no recent history for these exercises, so it left the routine as it was. It will update it after your next workout from it.';
     return `<div class="flash ok" role="status">${escapeHtml(text)}</div>`;
@@ -126,7 +126,7 @@ const HOW_IT_WORKS = `<section class="card">
   <h2>How it works</h2>
   <ol class="steps">
     <li>Connect Hevy and pick the routine Spotter may change.</li>
-    <li>Spotter reads your workout history for that routine's exercises and writes your next weights and reps, each with a short "Spotter:" note, so they are there on your very first workout.</li>
+    <li>Spotter reads your workout history for that routine's exercises and writes a short "Spotter:" note on each, with the weight and reps it suggests for next time, so the notes are there on your very first workout.</li>
     <li>Train from that routine in Hevy and save the workout as usual. Spotter compares it with your history and updates the routine for next time.</li>
     <li>No app, no notifications: it all shows up in your routine in Hevy.</li>
   </ol>
@@ -136,8 +136,8 @@ const HOW_IT_WORKS = `<section class="card">
 const CONTROL = `<section class="card">
   <h2>You stay in control</h2>
   <ul class="plain">
-    <li>The math is plain code, so every target can be explained. The AI only words the note, and a note with any number the code didn't choose is thrown away.</li>
-    <li>Spotter only changes routines you picked, and only their sets and its own "Spotter:" note. Your notes, order, rest times and title stay as they are. Workouts from other routines are ignored.</li>
+    <li>The math is plain code, so every suggestion can be explained. The AI only words the note, and a note with any number the code didn't choose is thrown away.</li>
+    <li>Spotter only changes routines you picked, and only its own "Spotter:" note. Your sets, weights, reps, notes, order, rest times and title stay as they are; you decide whether to follow the suggestion. Workouts from other routines are ignored.</li>
     <li>It never creates or deletes routines.</li>
     <li>Before every change it saves a copy of the routine, so you can undo its last change from this page.</li>
   </ul>
@@ -147,7 +147,7 @@ const PERMISSIONS = `<section class="card">
   <h2>What Hevy will ask you to allow</h2>
   <ul class="plain">
     <li><b>Read workouts and exercise history</b>, to see what you lifted and compare it with before.</li>
-    <li><b>Read and edit routines</b>, to list your routines and write the next targets into the ones you pick.</li>
+    <li><b>Read and edit routines</b>, to list your routines and write Spotter's note into the ones you pick.</li>
     <li><b>Read exercises</b>, to tell exercise types apart.</li>
   </ul>
   <p class="muted">Hevy also shares your username and profile picture with every connected app.</p>
@@ -157,7 +157,7 @@ function signedOut(request) {
   return page(
     'Spotter',
     `<h1>Your coach inside Hevy</h1>
-     <p class="lead">After every workout, Spotter writes your next target weights and reps, with a short note on why, straight into your Hevy routine.</p>
+     <p class="lead">After every workout, Spotter leaves a short coaching note on each exercise in your Hevy routine: the weight and reps to aim for next time, and why. Your sets stay exactly as you set them.</p>
      ${flash(request.url)}
      ${new URL(request.url).searchParams.get('msg') === 'expired' ? '' : '<p><a class="button primary wide" href="/connect">Connect Hevy</a></p>'}
      <p class="muted">Already connected? Press Connect again to see Spotter's last change, undo it, or disconnect.</p>
@@ -184,7 +184,7 @@ async function signedIn(request, env, s) {
      <section class="card"><h2>Last change</h2>${lastHtml}</section>
      ${HOW_IT_WORKS}${CONTROL}${DATA_NOTICE}
      <section class="card"><h2>Stop using Spotter</h2>
-       <p>Disconnect deletes your sign-in tokens and undo copies, and Spotter stops changing your routines. The targets it already wrote stay in your routine.</p>
+       <p>Disconnect deletes your sign-in tokens and undo copies, and Spotter stops changing your routines. The notes it already wrote stay in your routine.</p>
        <div class="row"><a class="button danger" href="/disconnect">Disconnect</a>
        <form method="post" action="/signout"><input type="hidden" name="csrf" value="${escapeHtml(s.csrf)}"><button class="link" type="submit">Sign out of this page</button></form></div>
      </section>
@@ -296,7 +296,7 @@ export async function confirmDisconnect(request, env) {
   return page(
     'Disconnect',
     `<h1>Disconnect Spotter?</h1>
-     <p>Spotter will delete your Hevy sign-in tokens and its undo copies of your routine, and stop changing your routines. The targets and notes it already wrote stay in Hevy; you can edit or delete them there.</p>
+     <p>Spotter will delete your Hevy sign-in tokens and its undo copies of your routine, and stop changing your routines. The notes it already wrote stay in Hevy; you can edit or delete them there.</p>
      <p class="muted">Once the undo copies are gone, Spotter's past changes can't be undone from here.</p>
      <form method="post" action="/disconnect"><input type="hidden" name="csrf" value="${escapeHtml(s.csrf)}">
      <div class="row"><button class="danger" type="submit">Yes, disconnect and delete my data</button><a class="button secondary" href="/">Cancel</a></div></form>`

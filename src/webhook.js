@@ -61,7 +61,7 @@ export async function handleWebhook(request, env, ctx) {
   return new Response('ok', { status: 200 });
 }
 
-// Reads the workout and history, works out next targets, and writes them into the routine the
+// Reads the workout and history, works out the next suggestion, and writes it as a note into the routine the
 // workout was started from, if the person picked that routine and the write policy allows it. Snapshots the routine first.
 export async function processWorkout(env, userId, workoutId, fetchImpl = fetch) {
   const user = await getUser(env.SPOTTER_KV, userId);

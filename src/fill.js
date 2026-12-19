@@ -1,9 +1,9 @@
 // First fill: right after someone picks a routine on the page, Spotter fills it from their
-// workout history, so the targets and "Spotter:" notes are already there on their very first
+// workout history, so the "Spotter:" notes (with suggested next weights and reps) are already there on their very first
 // workout with Spotter. After that, every saved workout from the routine updates it (webhook.js).
 //
 // Same rules as after a workout: the write policy must allow the routine, only exercises with
-// history change (their sets and Spotter's own note), pinned notes are sent back word for word,
+// history change (only Spotter's own note; sets are never changed), pinned notes are sent back word for word,
 // and the routine is saved for undo before the write. Runs from the page, never from the
 // webhook, so Hevy's 5-second webhook answer is never at risk.
 

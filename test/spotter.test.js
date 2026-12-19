@@ -196,7 +196,7 @@ test('only exercises done today change; order, rest, title and folder stay', () 
   assert.equal(after.title, before.title);
   assert.equal(after.folder_id, 4370410);
   assert.equal(after.exercises[0].rest_seconds, 90);
-  assert.equal(after.exercises[0].sets[0].weight_kg, 30); // chest press: 30 kg next time
+  assert.deepEqual(after.exercises[0].sets, before.exercises[0].sets); // sets are the person's: never changed
   assert.equal(after.exercises[0].pinned_notes.length, 2);
   assert.equal(after.exercises[0].pinned_notes[0].content, 'Seat on 4');
   assert.match(after.exercises[0].pinned_notes[1].content, /^Spotter: Today 30 kg/);
@@ -233,7 +233,8 @@ test('a workout from an allowed routine updates that routine and snapshots it fi
   const { fetchImpl, store } = fakeHevy({ routines: ALL, workoutRoutineId: DEMO });
   const r = await processWorkout(env, 'u-1', 'w-1', fetchImpl);
   assert.equal(r.updated, DEMO);
-  assert.equal(store[DEMO].exercises[0].sets[0].weight_kg, 30);
+  assert.match(store[DEMO].exercises[0].pinned_notes.at(-1).content, /Next time 30 kg/); // the suggestion is in the note
+  assert.deepEqual(toPutBody(store[DEMO]).exercises.map((e) => e.sets), toPutBody(ALL[DEMO]).exercises.map((e) => e.sets)); // sets untouched
   const changes = await getChanges(env.SPOTTER_KV, 'u-1');
   assert.equal(changes.length, 1);
   assert.deepEqual(changes[0].before, toPutBody(ALL[DEMO]));
@@ -395,7 +396,7 @@ test('the AI gets only exercise facts, never account details', () => {
   assert.doesNotMatch(prompt, /u-1|tester|token|w-1/);
 });
 
-test('live path: AI note lands in the routine, sets match the code, person\'s notes kept', async () => {
+test('live path: AI note lands in the routine, sets stay as they were, person\'s notes kept', async () => {
   const env = await makeEnv();
   env.AI = fakeAI();
   const { fetchImpl, store } = fakeHevy({ routines: ALL, workoutRoutineId: DEMO });
@@ -403,11 +404,11 @@ test('live path: AI note lands in the routine, sets match the code, person\'s no
   assert.deepEqual(r.notes, { ai: 3, template: 1 });
   const chest = store[DEMO].exercises[0];
   assert.deepEqual(chest.pinned_notes.map((n) => n.content), ['Seat on 4', 'Spotter: Solid work. Go for 30 kg × 8 next time.']);
-  assert.ok(chest.sets.every((st) => st.weight_kg === 30 && st.reps === 8));
+  assert.deepEqual(toPutBody(store[DEMO]).exercises[0].sets, toPutBody(ALL[DEMO]).exercises[0].sets);
   assert.deepEqual(store[DEMO].exercises[2].pinned_notes.map((n) => n.content), ['Grip wide', 'Slow negatives']);
 });
 
-test('live path: a failing AI still writes the targets with the template note', async () => {
+test('live path: a failing AI still writes the template note', async () => {
   const env = await makeEnv();
   env.AI = { run: async () => { throw new Error('down'); } };
   const { fetchImpl, store } = fakeHevy({ routines: ALL, workoutRoutineId: DEMO });
@@ -689,10 +690,10 @@ test('picking the demo routine fills it from history at once; a forged pick of a
   assert.equal(hevy.calls.filter((c) => c === `PUT /v1/routines/${LOWER}`).length, 0);
 
   const demo = hevy.store[DEMO];
-  assert.equal(demo.exercises[0].sets.find((st) => st.type === 'normal').weight_kg, 32.5);
+  assert.deepEqual(toPutBody(demo).exercises.map((e) => e.sets), toPutBody(demoBefore).exercises.map((e) => e.sets)); // sets untouched
   assert.equal(demo.exercises[0].pinned_notes[0].content, 'Seat on 4'); // the person's note stays
-  assert.match(demo.exercises[0].pinned_notes.at(-1).content, /^Spotter: From your history/);
-  assert.equal(demo.exercises[1].sets[0].reps, 10); // leg press: 100 kg, aim for 10
+  assert.match(demo.exercises[0].pinned_notes.at(-1).content, /^Spotter: From your history.*32\.5 kg/); // suggestion in words
+  assert.match(demo.exercises[1].pinned_notes.at(-1).content, /Next time 100 kg × 10/); // leg press: 100 kg, aim for 10
   assert.deepEqual(toPutBody(demo).exercises[2], toPutBody(demoBefore).exercises[2]); // no history: unchanged
 
   const changes = await getChanges(env.SPOTTER_KV, 'u-1');
